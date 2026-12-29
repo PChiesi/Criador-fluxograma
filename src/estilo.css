@@ -1,5 +1,5 @@
 :root{--plast:#cfe5da;--plast2:#bcd8ca;--grav:#17453b;--papel:#fafcfc;--tinta:#1b262b;--suave:#53646c;--linha:#cdd8dc;--lapis:#2b5bd7;--lapis2:#e5ecfb;--perigo:#b3262d}
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column;font:500 15px/1.35 Barlow,"Segoe UI",sans-serif;color:var(--tinta);background:#fff;overflow:hidden;overscroll-behavior:none}
@@ -57,7 +57,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #barra .num{min-width:22px;text-align:center}
 .pinta{width:20px;height:20px;border-radius:50%;border:2.5px solid}
 #tira{display:flex;gap:2px;padding:4px}
-#tira::before{content:"";position:absolute;inset:-18px;z-index:-1}
+#tira::before{content:"";position:absolute;inset:-7px;z-index:-1}
 #tira button{border:0;background:none;border-radius:6px;width:48px;height:42px;display:grid;place-items:center}
 #tira button:hover,#tira button:focus-visible{background:var(--lapis2)}
 #tira svg,.trocas svg{width:34px;height:24px;overflow:visible}
@@ -76,6 +76,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #guia{position:absolute;z-index:4;max-width:290px;background:var(--lapis);color:#fff;border-radius:8px;padding:10px 13px;pointer-events:none}
 #editor{position:absolute;z-index:5;border:0;padding:0;margin:0;background:transparent;resize:none;overflow:hidden;text-align:center;line-height:1.25;outline:none;font-family:Arial,Helvetica,"Liberation Sans",sans-serif;font-weight:400;caret-color:var(--lapis)}
 #editor.rot{background:#fff;border-radius:3px;box-shadow:0 0 0 2px var(--lapis)}
+
+.lista-org{width:100%;min-height:190px;border:1px solid var(--linha);border-radius:8px;padding:10px 12px;font-weight:400;resize:vertical}
+#editor::placeholder{color:#8b9aa1}
 
 dialog{border:0;border-radius:12px;padding:0;width:min(820px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 24px 60px rgba(27,38,43,.3);color:inherit}
 dialog::backdrop{background:rgba(23,45,42,.42)}
@@ -97,6 +100,6 @@ dialog::backdrop{background:rgba(23,45,42,.42)}
 #aviso{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--tinta);color:#fff;border-radius:8px;padding:10px 16px;opacity:0;pointer-events:none;transition:.18s;z-index:50;max-width:90vw}#aviso.on{opacity:1;transform:translate(-50%,0)}
 .fant{position:fixed;z-index:60;pointer-events:none;overflow:visible;opacity:.8}
 @media(max-width:1080px){#topo .bt:not(.forte) span{display:none}#topo .bt:not(.forte){padding:0;width:38px}}
-@media(max-width:720px){#regua{z-index:8}#topo{gap:0;padding:0 6px}#salvo{display:none}#nome{width:auto;flex:1;min-width:60px;font-size:16px;padding:5px 4px}.esp{display:none}.grupo{padding:0;margin:0;border:0}.bt.forte{padding:0 11px}.bt.forte span{display:none}#topo .ico,#topo .bt:not(.forte){width:34px}
+@media(max-width:720px){#aviso{bottom:76px;width:max-content}#regua{z-index:8}#topo{gap:0;padding:0 6px}#salvo{display:none}#nome{width:auto;flex:1;min-width:60px;font-size:16px;padding:5px 4px}.esp{display:none}.grupo{padding:0;margin:0;border:0}.bt.forte{padding:0 11px}.bt.forte span{display:none}#topo .ico,#topo .bt:not(.forte){width:34px}
 .salvar{grid-template-columns:1fr}.previa{min-height:160px}.previa img{max-height:180px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

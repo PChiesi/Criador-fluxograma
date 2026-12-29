@@ -30,14 +30,17 @@
   <div id="tira" class="flut" role="menu" aria-label="Escolher a próxima forma" hidden></div>
   <textarea id="editor" aria-label="Texto" spellcheck="true" hidden></textarea>
   <div id="guia" hidden></div>
-  <div id="zoom" class="flut"><button class="ico" id="zMenos" aria-label="Diminuir o zoom"></button><button class="bt" id="zTudo" title="Ver o fluxo inteiro (Ctrl+0)">100%</button><button class="ico" id="zMais" aria-label="Aumentar o zoom"></button></div>
+  <div id="zoom" class="flut"><button class="ico" id="btVarias" aria-pressed="false" aria-label="Selecionar várias formas" title="Selecionar várias: toque nas formas ou arraste em volta delas"></button><button class="ico" id="zMenos" aria-label="Diminuir o zoom"></button><button class="bt" id="zTudo" title="Ver o fluxo inteiro (Ctrl+0)">100%</button><button class="ico" id="zMais" aria-label="Aumentar o zoom"></button></div>
 </main>
 <div id="menu" class="flut" role="menu" hidden></div>
 <dialog id="dlg"></dialog>
 <div id="aviso" role="status" aria-live="polite"></div>
+<input type="file" id="arqImg" accept="image/*" hidden>
 <input type="file" id="arq" accept=".html,.json,.fluxo" hidden>
 <script>/*FORMAS*/</script>
 <script>/*NUCLEO*/</script>
+<script>/*IMAGENS*/</script>
+<script>/*ORGANOGRAMA*/</script>
 <script>/*EXPORTAR*/</script>
 <script>/*APP*/</script>
 </body>

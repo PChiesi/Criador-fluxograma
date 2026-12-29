@@ -43,6 +43,8 @@ const FORMAS = {
   conector:   { nome: 'Conector', w: 48, h: 48, d: (w, h) => [[elipse(w / 2, h / 2, w / 2, h / 2)]], txt: [.12, .15, .12, .15] },
   pagina:     { nome: 'Outra página', w: 64, h: 64, d: (w, h) => [[poli([0, 0], [w, 0], [w, h * .62], [w / 2, h], [0, h * .62])]], txt: [.08, .06, .08, .34] },
 
+  cargo:      { nome: 'Cargo', w: 190, h: 72, d: (w, h) => [[arred(w, h, 8)]], txt: [.05, .1, .05, .1] },
+  imagem:     { nome: 'Imagem', w: 240, h: 160, d: (w, h) => [[poli([0, 0], [w, 0], [w, h], [0, h]), { invisivel: true }]], txt: [0, 0, 0, 0] },
   elipse:     { nome: 'Elipse', w: 150, h: 84, d: (w, h) => [[elipse(w / 2, h / 2, w / 2, h / 2)]], txt: [.15, .17, .15, .17] },
   redondo:    { nome: 'Cantos redondos', w: 160, h: 64, d: (w, h) => [[arred(w, h, 16)]], txt: [.07, .08, .07, .08] },
   triangulo:  { nome: 'Triângulo', w: 120, h: 100, d: (w, h) => [[poli([w / 2, 0], [w, h], [0, h])]], txt: [.25, .48, .25, .06] },
@@ -65,7 +67,7 @@ const FORMAS = {
 };
 const GRUPOS = [
   ['Fluxo', ['inicio', 'processo', 'decisao', 'dados', 'documento', 'documentos', 'subprocesso', 'banco', 'manual', 'operacao', 'preparo', 'espera', 'exibicao', 'arquivado', 'conector', 'pagina']],
-  ['Apoio', ['texto', 'nota', 'pessoa', 'redondo', 'elipse', 'triangulo', 'nuvem', 'raiaH', 'raiaV']],
+  ['Apoio', ['cargo', 'imagem', 'texto', 'nota', 'pessoa', 'redondo', 'elipse', 'triangulo', 'nuvem', 'raiaH', 'raiaV']],
   ['Setas largas', ['setaD', 'setaE', 'setaC', 'setaB', 'setaH', 'setaV']],
 ];
 const RAPIDAS = ['processo', 'decisao', 'dados', 'documento', 'subprocesso', 'banco', 'inicio'];

@@ -25,12 +25,19 @@ function quebrar(texto, tam, neg, max) {
   if (memoTexto.size > 4000) memoTexto.clear();
   memoTexto.set(chave, saida); return saida;
 }
-const areaTexto = n => { const t = FORMAS[n.k].txt; return { x: n.w * t[0], y: n.h * t[1], w: n.w * (1 - t[0] - t[2]), h: n.h * (1 - t[1] - t[3]) }; };
+const areaTexto = n => { if (n.k === 'cargo') { const f = n.img ? fotoCargo(n).l + 18 : 10; return { x: f, y: 8, w: Math.max(20, n.w - f - 10), h: n.h - 16 }; } const t = FORMAS[n.k].txt; return { x: n.w * t[0], y: n.h * t[1], w: n.w * (1 - t[0] - t[2]), h: n.h * (1 - t[1] - t[3]) }; };
+const fotoCargo = n => { const l = Math.min(n.h - 16, 56, n.w * .4); return { l, x: 10, y: (n.h - l) / 2 }; };
+// Linhas já quebradas; no cartão de cargo, a primeira é o nome (negrito) e as outras são menores
+function linhasNo(n) {
+  const w = areaTexto(n).w; if (n.k !== 'cargo') return quebrar(n.txt, n.fs, n.b, w).map(t => ({ t, tam: n.fs, neg: n.b }));
+  const [nome, ...resto] = n.txt.split('\n'); return [...quebrar(nome, n.fs, true, w).map(t => ({ t, tam: n.fs, neg: true })), ...(resto.length ? quebrar(resto.join('\n'), n.fs - 1, n.b, w).map(t => ({ t, tam: n.fs - 1, neg: n.b })) : [])];
+}
+const alturaLinhas = ls => ls.reduce((s, l) => s + l.tam * 1.25, 0);
 // A forma cresce para o texto caber
 function caberTexto(n) {
   if (FORMAS[n.k].raia || !n.txt) return 0;
   const antes = n.h;
-  for (let i = 0; i < 300; i++) { const a = areaTexto(n); if (quebrar(n.txt, n.fs, n.b, a.w).length * n.fs * 1.25 <= a.h + 1) break; n.h += 4; if (n.k === 'decisao' && n.w < 260) n.w += 4, n.x -= 2; if (n.k === 'conector') n.w += 4, n.x -= 2; }
+  for (let i = 0; i < 300; i++) { const a = areaTexto(n); if (alturaLinhas(linhasNo(n)) <= a.h + 1) break; n.h += 4; if (n.k === 'decisao' && n.w < 260) n.w += 4, n.x -= 2; if (n.k === 'conector') n.w += 4, n.x -= 2; }
   return n.h - antes;
 }
 
@@ -109,6 +116,7 @@ function tracar(doc, antes, mexidos) {
   const marca = (id, l, q) => { const k = id + l, u = uso.get(k) || { sai: 0, entra: 0 }; u[q]++; uso.set(k, u); };
   for (const e of doc.ligs) {
     const v = antes && antes.get(e.id);
+    if (e.t === 'org' && nos.has(e.a.n) && nos.has(e.b.n)) { const sa = e.a.s || 'b', sb = e.b.s || 't'; feitas.set(e.id, { pts: rotaOrg(porta(nos.get(e.a.n), sa), sa, porta(nos.get(e.b.n), sb), sb), sa, sb, c: 0, bat: 0 }); continue; }
     if (v && e.a.n && e.b.n && !mexidos.has(e.a.n) && !mexidos.has(e.b.n) && !v.desviou && !zonas.some(z => v.pts.some((p, i) => i && bate(v.pts[i - 1], p, z)))) { marca(e.a.n, v.sa, 'sai'); marca(e.b.n, v.sb, 'entra'); feitas.set(e.id, v); continue; }
     const na = e.a.n ? nos.get(e.a.n) : null, nb = e.b.n ? nos.get(e.b.n) : null;
     const la = na ? (e.a.fix ? [e.a.s] : LADOS) : [null], lb = nb ? (e.b.fix ? [e.b.s] : LADOS) : [null];
@@ -150,9 +158,11 @@ function desenhoNo(n) {
     if (F.raia) prim.push({ d, fill: o.faixa ? n.f : n.f === '#FFFFFF' ? null : mistura(n.f, .35), stroke: n.s, sw: 1.5, corpo: !o.faixa });
     else prim.push({ d, fill: o.fill === false ? null : n.f, stroke: n.s, sw: 2 });
   }
-  if (n.txt) {
+  if (n.k === 'imagem') prim.push({ img: n.img, x: 0, y: 0, w: n.w, h: n.h });
+  if (n.k === 'cargo' && n.img) { const f = fotoCargo(n); prim.push({ img: n.img, x: f.x, y: f.y, w: f.l, h: f.l }); }
+  if (n.txt && n.k !== 'imagem') {
     if (F.raia) { const h = F.raia === 'h', linha = quebrar(n.txt.replace(/\n/g, ' '), n.fs, n.b, 9999)[0]; prim.push({ txt: linha, x: h ? 18 : n.w / 2, y: h ? n.h / 2 : 18, tam: n.fs, neg: n.b, cor: n.t, gira: h }); }
-    else { const a = areaTexto(n), ls = quebrar(n.txt, n.fs, n.b, a.w), lh = n.fs * 1.25, y0 = a.y + a.h / 2 - (ls.length - 1) * lh / 2; ls.forEach((t, i) => t && prim.push({ txt: t, x: a.x + a.w / 2, y: y0 + i * lh, tam: n.fs, neg: n.b, cor: n.t })); }
+    else { const a = areaTexto(n), ls = linhasNo(n); let y = a.y + a.h / 2 - alturaLinhas(ls) / 2; ls.forEach(l => { const h = l.tam * 1.25; if (l.t) prim.push({ txt: l.t, x: a.x + a.w / 2, y: y + h / 2, tam: l.tam, neg: l.neg, cor: n.t }); y += h; }); }
   }
   return prim;
 }
@@ -168,7 +178,7 @@ function desenhoLig(e, r) {
   if (r.bez) { const b = r.bez, f = pf ? pf.base : b[3], i = pi ? pi.base : b[0]; d = M(...i) + C(...b[1], ...b[2], ...f); }
   else {
     if (pf) pts[N - 1] = pf.base; if (pi) pts[0] = pi.base; d = M(...pts[0]);
-    for (let i = 1; i < N - 1; i++) { const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]], l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]), q = Math.min(8, l1 / 2, l2 / 2);
+    for (let i = 1; i < N - 1; i++) { const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]], l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]), q = Math.min(e.t === 'org' ? 4 : 8, l1 / 2, l2 / 2);
       if (q < 1) { d += L(...b); continue; } const u = [b[0] + (a[0] - b[0]) * q / l1, b[1] + (a[1] - b[1]) * q / l1], v = [b[0] + (c[0] - b[0]) * q / l2, b[1] + (c[1] - b[1]) * q / l2];
       d += L(...u) + C(u[0] + (b[0] - u[0]) * K, u[1] + (b[1] - u[1]) * K, v[0] + (b[0] - v[0]) * K, v[1] + (b[1] - v[1]) * K, v[0], v[1]); }
     d += L(...pts[N - 1]);
@@ -188,7 +198,10 @@ function desenhoRotulo(e, r, doc) {
   return [{ d: arred(c.w, c.h, 3, c.x, c.y), fill: '#FFFFFF', stroke: null, fundoRotulo: true }, ...c.ls.map((t, i) => ({ txt: t, x: c.cx, y: c.cy + (i - (c.ls.length - 1) / 2) * 16, tam: 13, neg: false, cor: '#1B262B' }))];
 }
 const escx = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const svgPrim = p => p.txt != null
+let naTela = false; // na tela a imagem entra depois, reaproveitada, para não piscar
+const svgPrim = p => p.img
+  ? naTela ? `<g data-img="${p.img}" data-q="${f1(p.x)} ${f1(p.y)} ${f1(p.w)} ${f1(p.h)}"></g>` : imgs.has(p.img) ? `<image x="${f1(p.x)}" y="${f1(p.y)}" width="${f1(p.w)}" height="${f1(p.h)}" preserveAspectRatio="none" data-i="${p.img}" xlink:href="${imgs.get(p.img)}"/>` : `<rect x="${f1(p.x)}" y="${f1(p.y)}" width="${f1(p.w)}" height="${f1(p.h)}" fill="#E9EDEF"/>`
+  : p.txt != null
   ? `<text x="${f1(p.x)}" y="${f1(p.y + p.tam * .35)}" font-size="${p.tam}"${p.neg ? ' font-weight="bold"' : ''} fill="${p.cor}" text-anchor="middle"${p.gira ? ` transform="rotate(-90 ${f1(p.x)} ${f1(p.y)})"` : ''}>${escx(p.txt)}</text>`
   : `<path d="${p.d}" fill="${p.fill || 'none'}"${p.stroke ? ` stroke="${p.stroke}" stroke-width="${p.sw}" stroke-linejoin="round" stroke-linecap="${p.dash ? 'butt' : 'round'}"` : ''}${p.dash ? ` stroke-dasharray="${p.dash.join(' ')}"` : ''}${p.alvo || p.fundoRotulo ? ' data-alvo="1"' : ''}${p.corpo ? ' data-corpo="1"' : ''}/>`;
 
@@ -211,7 +224,7 @@ function limites(doc, rotas) {
 // ===== Organizar: camadas de cima para baixo ou da esquerda para a direita =====
 function organizar(doc, sentido) {
   const raias = doc.nos.filter(n => FORMAS[n.k].raia); if (raias.length) sentido = FORMAS[raias[0].k].raia === 'h' ? 'h' : 'v';
-  const V = sentido !== 'h', ligados = new Set(); doc.ligs.forEach(e => { if (e.a.n && e.b.n) { ligados.add(e.a.n); ligados.add(e.b.n); } });
+  const V = sentido !== 'h', ligados = new Set(); doc = { nos: doc.nos.filter(n => n.k !== 'cargo'), ligs: doc.ligs.filter(e => e.t !== 'org') }; doc.ligs.forEach(e => { if (e.a.n && e.b.n) { ligados.add(e.a.n); ligados.add(e.b.n); } });
   const nos = doc.nos.filter(n => ligados.has(n.id) && !FORMAS[n.k].raia); if (!nos.length) return false;
   const por = new Map(nos.map(n => [n.id, n])), sai = new Map(nos.map(n => [n.id, []])), entra = new Map(nos.map(n => [n.id, []]));
   const nomeSim = e => /^sim\b/i.test(e.txt || '') ? 0 : /^n[ãa]o\b/i.test(e.txt || '') ? 2 : 1;
@@ -255,8 +268,8 @@ const novaLig = (a, b, extra = {}) => ({ id: novoId('e'), a, b, t: 'elbow', cs: 
 function normalizar(d) {
   if (!d || !Array.isArray(d.nos) || !Array.isArray(d.ligs)) throw new Error('formato');
   const troca = new Map(), nos = d.nos.filter(n => n && Object.hasOwn(FORMAS, n.k)).map(n => { const id = novoId('n'); troca.set(n.id, id); const b = novoNo(n.k, 0, 0);
-    return { id, k: n.k, x: num(n.x, 0), y: num(n.y, 0), w: num(n.w, b.w, 16, 20000), h: num(n.h, b.h, 16, 20000), txt: String(n.txt || '').slice(0, 5000), f: cor(n.f, b.f), s: cor(n.s, b.s), t: cor(n.t, b.t), fs: num(n.fs, 14, 8, 72), b: !!n.b }; });
+    return { id, k: n.k, x: num(n.x, 0), y: num(n.y, 0), w: num(n.w, b.w, 16, 20000), h: num(n.h, b.h, 16, 20000), txt: String(n.txt || '').slice(0, 5000), f: cor(n.f, b.f), s: cor(n.s, b.s), t: cor(n.t, b.t), fs: num(n.fs, 14, 5, 90), b: !!n.b, ...(IMG_ID.test(n.img) && (n.k === 'imagem' || n.k === 'cargo') && { img: n.img }), ...(n.k === 'cargo' && ['v', 'h', 'c', 'l'].includes(n.org) && { org: n.org }) }; });
   const pt = q => { if (q && troca.has(q.n)) { const s = 'trbl'.includes(q.s) && String(q.s).length === 1 ? q.s : undefined; return { n: troca.get(q.n), ...(s && { s }), ...(s && q.fix && { fix: true }) }; } return q && !q.n && Number.isFinite(q.x) && Number.isFinite(q.y) ? { x: num(q.x, 0), y: num(q.y, 0) } : null; };
-  const ligs = d.ligs.map(e => { const a = pt(e && e.a), b = pt(e && e.b); return a && b && novaLig(a, b, { t: ['elbow', 'straight', 'curve'].includes(e.t) ? e.t : 'elbow', cs: !!e.cs, ce: !!e.ce, dash: e.dash ? 1 : 0, c: cor(e.c, '#33424A'), sw: num(e.sw, 2, 1, 8), txt: String(e.txt || '').slice(0, 500), lp: e.lp == null ? null : num(e.lp, .5, 0, 1) }); }).filter(Boolean);
-  return { nos, ligs };
+  const ligs = d.ligs.map(e => { const a = pt(e && e.a), b = pt(e && e.b); return a && b && novaLig(a, b, { t: ['elbow', 'straight', 'curve', 'org'].includes(e.t) ? e.t : 'elbow', cs: !!e.cs, ce: !!e.ce, dash: e.dash ? 1 : 0, c: cor(e.c, '#33424A'), sw: num(e.sw, 2, 1, 8), txt: String(e.txt || '').slice(0, 500), lp: e.lp == null ? null : num(e.lp, .5, 0, 1) }); }).filter(Boolean);
+  const r = { nos, ligs }; orgLimpar(r); return r;
 }
