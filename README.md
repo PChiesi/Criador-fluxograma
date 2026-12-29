@@ -2,7 +2,7 @@
 
 Monte fluxogramas direto no navegador, sem instalar nada e sem login. Cada forma já traz o botão **+** que inclui a próxima, ligada e alinhada.
 
-**Usar agora:** https://pchiesi.github.io/Criador-de-Fluxogramas/
+**Usar agora:** https://pchiesi.github.io/Criador-fluxograma/
 
 ## Como usar
 
