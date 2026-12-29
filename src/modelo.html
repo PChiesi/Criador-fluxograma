@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Criador de Fluxogramas</title>
+<meta name="description" content="Monte fluxogramas no navegador: cada forma já traz o botão da próxima. Baixe em imagem, PDF ou HTML.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317453b'/%3E%3Cpath d='M16 5l8 6-8 6-8-6z' fill='%23fff'/%3E%3Cpath d='M16 17v5' stroke='%23fff' stroke-width='2'/%3E%3Crect x='9' y='22' width='14' height='6' rx='1' fill='%23fff'/%3E%3C/svg%3E">
+<style>/*ESTILO*/</style>
+</head>
+<body>
+<header id="topo">
+  <button class="ico" id="btMenu" aria-label="Mostrar ou esconder as formas" title="Mostrar ou esconder as formas"></button>
+  <input id="nome" aria-label="Nome do fluxograma" spellcheck="false" maxlength="80">
+  <span id="salvo" role="status"></span>
+  <span class="esp"></span>
+  <div class="grupo"><button class="ico" id="btDesfaz" aria-label="Desfazer" title="Desfazer (Ctrl+Z)"></button><button class="ico" id="btRefaz" aria-label="Refazer" title="Refazer (Ctrl+Y)"></button></div>
+  <div class="grupo">
+    <button class="bt" id="btOrganiza" aria-haspopup="menu" title="Alinhar e espaçar tudo sozinho"></button>
+    <button class="bt" id="btNovo" aria-haspopup="menu"></button>
+    <button class="bt" id="btFluxos"></button>
+    <button class="ico" id="btAjuda" aria-label="Atalhos e ajuda" title="Atalhos e ajuda"></button>
+  </div>
+  <button class="bt forte" id="btSalva" title="Baixar em imagem, PDF ou HTML (Ctrl+S)"></button>
+</header>
+<main id="area">
+  <div id="quadro" tabindex="0" role="application" aria-label="Área do fluxograma"><svg id="tela" aria-hidden="true"><g id="mundo"></g><g id="cima"></g></svg></div>
+  <aside id="regua" aria-label="Formas e setas"><div id="furos"></div><p id="dica">Clique para ligar à forma selecionada. Arraste para soltar onde quiser.</p></aside>
+  <div id="barra" class="flut" role="toolbar" aria-label="Opções da seleção" hidden></div>
+  <div id="tira" class="flut" role="menu" aria-label="Escolher a próxima forma" hidden></div>
+  <textarea id="editor" aria-label="Texto" spellcheck="true" hidden></textarea>
+  <div id="guia" hidden></div>
+  <div id="zoom" class="flut"><button class="ico" id="zMenos" aria-label="Diminuir o zoom"></button><button class="bt" id="zTudo" title="Ver o fluxo inteiro (Ctrl+0)">100%</button><button class="ico" id="zMais" aria-label="Aumentar o zoom"></button></div>
+</main>
+<div id="menu" class="flut" role="menu" hidden></div>
+<dialog id="dlg"></dialog>
+<div id="aviso" role="status" aria-live="polite"></div>
+<input type="file" id="arq" accept=".html,.json,.fluxo" hidden>
+<script>/*FORMAS*/</script>
+<script>/*NUCLEO*/</script>
+<script>/*EXPORTAR*/</script>
+<script>/*APP*/</script>
+</body>
+</html>

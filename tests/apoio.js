@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');
+const url='file://'+require('path').resolve(__dirname,'../index.html');
+module.exports=async(f,o={})=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1366,height:768},acceptDownloads:true,...o});const p=await c.newPage();p.setDefaultTimeout(4000);let er=0;p.on('console',m=>m.type()=='warning'&&console.log('W',m.text()));p.on('pageerror',e=>{er++;process.exitCode=1;console.log('ERR',e.message,(e.stack||'').split('\n')[1])});
+const T=setTimeout(()=>{console.log('TEMPO');process.exit(1)},50000);
+await p.goto(url);await p.waitForTimeout(300);
+const w=(t=60)=>p.waitForTimeout(t);
+const pos=async s=>{const r=await p.locator(s).first().boundingBox();return [r.x+r.width/2,r.y+r.height/2]};
+const ir=async s=>{const [x,y]=await pos(s);await p.mouse.move(x,y);await w()};
+const cl=async s=>{const [x,y]=await pos(s);await p.mouse.move(x,y,{steps:2});await w();await p.mouse.down();await p.mouse.up();await w()};
+const st=()=>p.evaluate(()=>({nos:doc.nos,ligs:doc.ligs,sel:[...sel]}));
+const shot=n=>p.screenshot({path:require('path').join(require('os').tmpdir(),n+'.png')});
+try{await f({p,w,pos,ir,cl,st,shot,c,k:s=>p.keyboard.press(s),t:s=>p.keyboard.type(s)})}catch(e){process.exitCode=1;console.log('FALHA',e.message.split('\n')[0],e.stack.split('\n').find(l=>l.includes('/tmp/t')))}clearTimeout(T);await b.close()};
